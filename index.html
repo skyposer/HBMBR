@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HBMBR 1.7.8 — HBM's Better RBMK</title>
+<meta name="description" content="HBMBR 1.7.8（HBM's Better RBMK）：面向 NTM:CE 的 RBMK 反应堆事故演出扩展。">
+<link rel="preconnect" href="https://miaoda.feishu.cn">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@600;700;900&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+  :root {
+    --paper: #e3e7e9;
+    --ink: #1b2227;
+    --ink-2: #3d484f;
+    --muted: #63717a;
+    --rule: rgba(27, 34, 39, .2);
+    --rule-strong: rgba(27, 34, 39, .46);
+    --red: #a5372c;
+    --blue: #1f6a86;
+    --night: #25333c;
+    --night-text: #e0e8ec;
+    --night-muted: #9baeb9;
+    --mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+    --sans: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    --serif: "Noto Serif SC", "Songti SC", SimSun, serif;
+    --max: 1180px;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; background: var(--paper); }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 15px; line-height: 1.75; -webkit-font-smoothing: antialiased; }
+  ::selection { background: var(--ink); color: var(--paper); }
+  a { color: inherit; }
+  code { font-family: var(--mono); }
+
+  .wrap { width: min(var(--max), calc(100% - 44px)); margin: 0 auto; }
+
+  /* ===== 顶栏：技术文档页眉 ===== */
+  .topbar { border-bottom: 1px solid var(--rule-strong); background: var(--paper); position: sticky; top: 0; z-index: 30; }
+  .topbar-inner { min-height: 54px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .brand { display: flex; align-items: baseline; gap: 12px; text-decoration: none; white-space: nowrap; }
+  .brand b { font-family: var(--mono); font-size: 17px; letter-spacing: .06em; }
+  .brand span { font-size: 11px; color: var(--muted); letter-spacing: .02em; }
+  .topnav { display: flex; align-items: center; gap: 22px; font-size: 12px; font-family: var(--mono); }
+  .topnav a { text-decoration: none; color: var(--ink-2); padding: 4px 0; border-bottom: 1px solid transparent; }
+  .topnav a:hover { color: var(--ink); border-bottom-color: var(--ink); }
+
+  /* ===== 简介 ===== */
+  .masthead { padding: 52px 0 46px; }
+  .masthead-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, .85fr); gap: 56px; align-items: end; }
+
+  /* ===== 宣传片：放在简介之后 ===== */
+  .film { padding: 0 0 62px; border-bottom: 1px solid var(--rule-strong); }
+  .film-note { margin: 18px 0 16px; max-width: 680px; color: var(--ink-2); font-size: 13.5px; line-height: 1.85; }
+  .film-frame { background: #10171c; border: 1px solid var(--rule-strong); line-height: 0; }
+  .film video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #10171c; }
+  .film-meta { display: grid; grid-template-columns: 1fr auto auto; gap: 18px; align-items: center; padding: 10px 0 0; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .film-meta strong { color: var(--ink); font-weight: 600; }
+  .film-meta .right { text-align: right; }
+
+  /* ===== 文档标题区 ===== */
+  .masthead { padding: 62px 0 46px; border-bottom: 1px solid var(--rule-strong); }
+  .masthead-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, .85fr); gap: 56px; align-items: end; }
+  .doc-code { font-family: var(--mono); font-size: 11px; letter-spacing: .05em; color: var(--red); margin-bottom: 14px; }
+  h1 { margin: 0 0 8px; font-family: var(--serif); font-weight: 900; font-size: clamp(54px, 7.8vw, 104px); line-height: .98; letter-spacing: -.04em; color: var(--ink); }
+  .masthead-fullname { margin: 0 0 18px; font-family: var(--serif); font-size: clamp(20px, 2.35vw, 31px); font-weight: 600; letter-spacing: -.015em; line-height: 1.3; color: var(--ink); }
+  .masthead-lead { margin: 0; max-width: 680px; font-size: 15.5px; line-height: 1.9; color: var(--ink-2); }
+  .spec-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .spec-table th, .spec-table td { padding: 9px 0; border-bottom: 1px solid var(--rule); vertical-align: top; text-align: left; }
+  .spec-table th { width: 92px; font-family: var(--mono); font-weight: 400; font-size: 11px; color: var(--muted); }
+  .spec-table td { color: var(--ink); }
+  .spec-table tr:first-child th, .spec-table tr:first-child td { border-top: 1px solid var(--rule); }
+
+  /* ===== 章节通用 ===== */
+  .section { padding: 66px 0; border-bottom: 1px solid var(--rule-strong); }
+  .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; padding-bottom: 14px; border-bottom: 2px solid var(--ink); margin-bottom: 0; }
+  .section-head h2 { margin: 0; font-family: var(--serif); font-size: clamp(27px, 3.2vw, 38px); font-weight: 700; letter-spacing: -.02em; line-height: 1.2; }
+  .section-head span { font-family: var(--mono); font-size: 11px; color: var(--muted); white-space: nowrap; }
+
+  /* ===== 演出记录：无卡片，纯文档行 ===== */
+  .log-row { display: grid; grid-template-columns: 92px minmax(200px, .68fr) minmax(0, 1.55fr); gap: 28px; padding: 28px 0; border-bottom: 1px solid var(--rule); }
+  .log-row:last-child { border-bottom: 0; }
+  .log-index { font-family: var(--mono); font-size: 12px; color: var(--red); padding-top: 5px; }
+  .log-row h3 { margin: 0; font-family: var(--serif); font-size: 24px; line-height: 1.35; font-weight: 700; letter-spacing: -.015em; }
+  .log-row h3 small { display: block; margin-top: 6px; font-family: var(--mono); font-size: 10.5px; font-weight: 400; letter-spacing: .05em; color: var(--muted); }
+  .log-body p { margin: 0 0 14px; color: var(--ink-2); line-height: 1.9; }
+  .log-body p:last-child { margin-bottom: 0; }
+  .facts { display: flex; flex-wrap: wrap; gap: 7px 18px; margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--rule); font-family: var(--mono); font-size: 11px; color: var(--ink-2); }
+  .facts b { color: var(--blue); font-weight: 600; }
+  .log-row.tint { background: linear-gradient(to bottom, rgba(213, 223, 228, 0) 0%, #d5dfe4 15%, #d5dfe4 85%, rgba(213, 223, 228, 0) 100%); margin: 8px -18px; padding: 24px 18px; border-top: 0; border-bottom: 1px solid var(--rule); }
+
+  /* ===== 渲染与结构图 ===== */
+  .gallery {
+    background: linear-gradient(to bottom,
+      var(--paper) 0,
+      #a9b5bc 40px,
+      #485862 88px,
+      #1a252c 132px,
+      #10181d 156px,
+      #10181d calc(100% - 156px),
+      #1a252c calc(100% - 132px),
+      #485862 calc(100% - 88px),
+      #a9b5bc calc(100% - 40px),
+      var(--paper) 100%);
+    color: #dbe4e9;
+    border-bottom: 0;
+    padding: 164px 0 176px;
+  }
+  .gallery .section-head { border-bottom-color: rgba(219, 228, 233, .55); }
+  .gallery .section-head h2 { color: #f0f5f7; }
+  .gallery .section-head span { color: #8fa2ad; }
+  .render-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 24px; padding-top: 26px; align-items: start; }
+  .render { margin: 0; }
+  .render.wide { grid-column: 1 / -1; }
+  .render a { display: block; text-decoration: none; }
+  .render img { display: block; width: 100%; height: auto; border: 1px solid rgba(220, 232, 238, .18); background: #0c1318; }
+  .render figcaption { display: flex; gap: 12px; align-items: baseline; padding-top: 9px; font-size: 12.5px; color: #b6c5ce; line-height: 1.65; }
+  .render figcaption b { flex: none; font-family: var(--mono); font-size: 10.5px; font-weight: 400; color: #7fb4ca; letter-spacing: .04em; }
+  .render-col { min-width: 0; }
+  .beam-spec { margin-top: 18px; border-top: 1px solid rgba(220, 232, 238, .26); }
+  .beam-spec div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid rgba(220, 232, 238, .12); font-family: var(--mono); font-size: 11px; color: #94a7b2; }
+  .beam-spec b { color: #d9e5eb; font-weight: 600; }
+
+  /* ===== 参数 / 指令 ===== */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; padding-top: 24px; }
+  .terminal { background: linear-gradient(180deg, #2b3a44 0%, #25333c 58%, #202c34 100%); color: var(--night-text); border: 1px solid #25333c; padding: 20px; }
+  .terminal-head { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid rgba(214, 224, 230, .2); font-family: var(--mono); font-size: 11px; color: var(--night-muted); }
+  .cmd-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px dashed rgba(214, 224, 230, .16); }
+  .cmd-line:last-child { border-bottom: 0; padding-bottom: 0; }
+  .cmd-line code { font-size: 12.5px; color: #dcecf5; white-space: nowrap; overflow-x: auto; }
+  .copy { flex: none; border: 1px solid rgba(214, 224, 230, .28); background: transparent; color: #c4d6e0; font-family: var(--mono); font-size: 10px; padding: 4px 8px; cursor: pointer; }
+  .copy:hover { border-color: #c4d6e0; background: rgba(214, 224, 230, .08); }
+  .terminal p { margin: 14px 0 0; font-size: 12px; line-height: 1.8; color: var(--night-muted); }
+  .config-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule-strong); }
+  .config-list li { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--rule); font-size: 13px; }
+  .config-list span { color: var(--muted); font-family: var(--mono); font-size: 11px; text-align: right; }
+
+  /* ===== 测试反应堆表格 ===== */
+  .table-wrap { overflow-x: auto; padding-top: 22px; }
+  .data-table { width: 100%; border-collapse: collapse; min-width: 680px; font-size: 13px; }
+  .data-table th, .data-table td { padding: 12px 14px; border-bottom: 1px solid var(--rule); text-align: left; }
+  .data-table thead th { background: #36454e; color: #eef3f5; font-family: var(--mono); font-size: 11px; font-weight: 400; }
+  .data-table tbody th { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--red); }
+  .data-table td.num { font-family: var(--mono); font-size: 12px; }
+
+  /* ===== 安装 ===== */
+  .install-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 42px; padding-top: 24px; }
+  .install-list { list-style: none; padding: 0; margin: 0; counter-reset: ins; }
+  .install-list li { counter-increment: ins; display: grid; grid-template-columns: 42px 1fr; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--rule); }
+  .install-list li::before { content: counter(ins, decimal-leading-zero); font-family: var(--mono); font-size: 11px; color: var(--red); padding-top: 4px; }
+  .install-list b { display: block; font-size: 14px; margin-bottom: 2px; }
+  .install-list span { color: var(--muted); font-size: 12.5px; line-height: 1.75; }
+  .notice { border-top: 2px solid var(--red); padding-top: 16px; }
+  .notice b { display: block; font-family: var(--mono); font-size: 11px; color: var(--red); margin-bottom: 8px; }
+  .notice p { margin: 0 0 10px; color: var(--ink-2); font-size: 13px; line-height: 1.85; }
+
+  /* ===== 页脚 ===== */
+  footer { padding: 30px 0 44px; }
+  .footer-inner { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .footer-inner a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--rule-strong); }
+
+  @media (max-width: 900px) {
+    .masthead-grid { grid-template-columns: 1fr; gap: 30px; }
+    .log-row { grid-template-columns: 46px 1fr; gap: 16px; }
+    .log-row .log-body { grid-column: 2; }
+    .log-row h3 { font-size: 22px; }
+    .two-col, .install-grid { grid-template-columns: 1fr; gap: 26px; }
+  }
+
+  @media (max-width: 640px) {
+    .wrap { width: calc(100% - 28px); }
+    .brand span { display: none; }
+    .topnav { gap: 14px; font-size: 11px; }
+    .topnav a:nth-child(2), .topnav a:nth-child(3), .topnav a:nth-child(4) { display: none; }
+    .film { padding-bottom: 46px; }
+    .film-note { margin-top: 16px; }
+    .film-meta { grid-template-columns: 1fr; gap: 4px; }
+    .film-meta .right { text-align: left; }
+    .masthead { padding: 42px 0 34px; }
+    .section { padding: 46px 0; }
+    .log-row { grid-template-columns: 36px 1fr; padding: 22px 0; }
+    .log-row.tint { margin-left: -14px; margin-right: -14px; padding: 22px 14px; }
+    .section-head { align-items: flex-end; }
+    .render-grid { grid-template-columns: 1fr; gap: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== 顶栏 ===== -->
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#">
+      <b>HBMBR</b>
+      <span>HBM's Better RBMK</span>
+    </a>
+    <nav class="topnav" aria-label="导航">
+      <a href="#show">事故记录</a>
+      <a href="#film">宣传片</a>
+      <a href="#renders">渲染图</a>
+      <a href="#rules">参数</a>
+      <a href="#install">安装</a>
+      <a href="https://github.com/skyposer/HBMBR" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ===== 简介 ===== -->
+<section class="masthead">
+  <div class="wrap masthead-grid">
+    <div>
+      <div class="doc-code">RBMK ADDON / VERSION 1.7.8</div>
+      <h1>HBMBR</h1>
+      <div class="masthead-fullname">HBM's Better RBMK</div>
+      <p class="masthead-lead">
+        给 NTM:CE 的 RBMK 反应堆补上从失控前奏到辐射熄灭的完整演出：逐通道顶盖、两阶段爆炸、屏蔽层残骸、垂落管道、黑烟和蓝色辐射光柱。
+      </p>
+    </div>
+    <table class="spec-table" aria-label="基本信息">
+      <tr><th>名称</th><td>HBMBR</td></tr>
+      <tr><th>全名</th><td>HBM's Better RBMK</td></tr>
+      <tr><th>MOD ID</th><td>hbmadd</td></tr>
+      <tr><th>版本</th><td>1.7.8</td></tr>
+      <tr><th>游戏</th><td>Minecraft 1.12.2 / Forge</td></tr>
+      <tr><th>前置</th><td>NTM:CE 2.5.0.5+</td></tr>
+      <tr><th>环境</th><td>单人 / 多人（客户端 + 服务端）</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ===== 宣传片：简介之后，先说明再看片 ===== -->
+<section class="film" id="film">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>宣传片</h2>
+      <span>54 SEC / 1920×1080</span>
+    </div>
+    <p class="film-note">54 秒实机演出：顶盖失控、两阶段爆炸、屏蔽层残骸、垂落管道和蓝色辐射光柱。</p>
+    <div class="film-frame">
+      <video controls autoplay muted loop playsinline preload="metadata" poster="htmlsrc/promo-poster.jpg" src="htmlsrc/promo.mp4">
+        你的浏览器不支持 HTML5 视频播放。
+      </video>
+    </div>
+    <div class="film-meta">
+      <div><strong>HBMBR 1.7.8 宣传片</strong>　默认静音，可开声音</div>
+      <div>MC 1.12.2 / FORGE</div>
+      <div class="right">NTM:CE 2.5.0.5+</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 演出记录 ===== -->
+<section class="section" id="show">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>事故记录</h2>
+      <span>6 PHASES / MELTDOWN SHOW</span>
+    </div>
+
+    <div class="log-row">
+      <div class="log-index">01 / LID</div>
+      <h3>顶盖失控<small>CHANNEL COVERS</small></h3>
+      <div class="log-body">
+        <p>通道顶盖按随机时间差独立起跳，四格分区轮换，跳起时侧面纹理与顶盖边缘对齐。越往后跳得越高，落地带低沉铁器碰撞声；每次落地有 50% 概率喷出一小团淡白烟。</p>
+        <div class="facts">
+          <span>最大跳动 <b>0.7 格</b></span>
+          <span>落地喷烟 <b>50%</b></span>
+          <span>碰撞体积 <b>1×1×1</b></span>
+          <span>掀飞后碰撞消失</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="log-row tint">
+      <div class="log-index">02 / BLAST</div>
+      <h3>两阶段爆炸<small>STEAM → HYDROGEN</small></h3>
+      <div class="log-body">
+        <p>满足事故条件后先进入顶盖失控前奏，再由蒸汽爆炸撕开缺口，最后氢气爆炸掀翻顶层。两幕之间，所有仍存有蒸汽的蒸汽通道持续向上喷出白色蒸汽并同步减少蒸汽储量。</p>
+        <div class="facts">
+          <span><b>/gamerule startToMeltdown</b> 默认 20 秒</span>
+          <span><b>/gamerule meltdownToEnd</b> 默认 10 秒</span>
+          <span>震屏 + 冲击音效</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="log-row">
+      <div class="log-index">03 / DEBRIS</div>
+      <h3>屏蔽层残骸<small>SHIELD &amp; CAP</small></h3>
+      <div class="log-body">
+        <p>氢气爆炸后堆顶不再复原：一部分顶盖飞起后保留错落状态，一部分直接缺失形成缺口。飞起的顶盖更大概率侧躺落地；每格带一块 h=0.4 的扁屏蔽板，以平均高度统一铺开，向水平四周各外扩 0.5 格，使用石墨反应堆残骸贴图。</p>
+        <div class="facts">
+          <span>屏蔽板厚度 <b>h=0.4</b></span>
+          <span>水平外扩 <b>0.5 格 / 边</b></span>
+          <span>贴图 <b>rbmk_debris</b></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="log-row">
+      <div class="log-index">04 / PIPES</div>
+      <h3>垂落残管<small>4 PIPES PER CAP</small></h3>
+      <div class="log-body">
+        <p>每个顶盖下方按四组通道图案延伸出 4 根管道。管径是旧版的 1.5 倍，长度约 3.5 +（0.8～1.4）格；靠近中心的几乎笔直，越靠外的弯折越明显。蒸汽爆炸时堆体底部向上 0.5 格处同步长管，堆体内部管道也带弯曲。</p>
+        <div class="facts">
+          <span>每顶盖 <b>4 根</b></span>
+          <span>管径 <b>×1.5</b></span>
+          <span>边缘弯折 &gt; 中心</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="log-row tint">
+      <div class="log-index">05 / BEAM</div>
+      <h3>蓝色辐射光柱<small>3D VOLUMETRIC COLUMN</small></h3>
+      <div class="log-body">
+        <p>氢气爆炸后，堆顶上方 5 格处开始生成一道纯 3D 体积光柱。由多层同心圆柱壳构成，上下等粗，不是朝向玩家的贴图，也不是圆台。生成动画约 1 秒：从不可见细线扩径并渐显。</p>
+        <div class="facts">
+          <span>高度 <b>110 格</b></span>
+          <span>直径 <b>≈ 9.6 格</b></span>
+          <span>持续 <b>5 分钟</b></span>
+          <span>最后 <b>60 秒</b> 平滑淡出</span>
+          <span>透明度 边缘 20% → 中心 50%</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="log-row">
+      <div class="log-index">06 / AFTER</div>
+      <h3>黑烟与余波<small>AFTERMATH</small></h3>
+      <div class="log-body">
+        <p>爆炸后的残骸顶部持续冒出黑烟，大颗粒向上漂散。爆炸瞬间附带镜头震动；顶盖缺失期间堆芯继续向外泄漏辐射，所有演出节奏和威力都可以在配置中调整。</p>
+        <div class="facts">
+          <span>黑烟持续</span>
+          <span>镜头震动</span>
+          <span>辐射泄漏可配置</span>
+          <span>蒸汽正反馈可开关</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 渲染与结构图 ===== -->
+<section class="section gallery" id="renders">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>渲染与结构图</h2>
+      <span>9 RENDERS / DEVELOPMENT VIEWS</span>
+    </div>
+
+    <div class="render-grid">
+      <figure class="render wide">
+        <a href="htmlsrc/01-rbmk9-debug.png" target="_blank" rel="noopener">
+          <img src="htmlsrc/01-rbmk9-debug.png" alt="RBMKbuild 9 格直径调试反应堆渲染图" loading="lazy">
+        </a>
+        <figcaption><b>01</b>RBMKbuild · 9 格直径调试反应堆</figcaption>
+      </figure>
+
+      <figure class="render">
+        <a href="htmlsrc/02-rbmk9-layout.png" target="_blank" rel="noopener">
+          <img src="htmlsrc/02-rbmk9-layout.png" alt="9 格新测试堆布局模拟渲染图" loading="lazy">
+        </a>
+        <figcaption><b>02</b>RBMKbuild · 9 格新测试堆布局模拟渲染</figcaption>
+      </figure>
+
+      <figure class="render">
+        <a href="htmlsrc/03-rbmk17-layout.png" target="_blank" rel="noopener">
+          <img src="htmlsrc/03-rbmk17-layout.png" alt="17 格直径测试反应堆模拟渲染图" loading="lazy">
+        </a>
+        <figcaption><b>03</b>RBMKbuild · 17 格直径测试反应堆模拟渲染</figcaption>
+      </figure>
+
+      <figure class="render wide">
+        <a href="htmlsrc/04-layout-map.png" target="_blank" rel="noopener">
+          <img src="htmlsrc/04-layout-map.png" alt="RBMK 测试堆新布局平面分布图 v3" loading="lazy">
+        </a>
+        <figcaption><b>04</b>RBMK 测试堆新布局 · 平面分布图 v3</figcaption>
+      </figure>
+
+      <figure class="render">
+        <a href="htmlsrc/05-lid-fly.png" target="_blank" rel="noopener">
+          <img src="htmlsrc/05-lid-fly.png" alt="RBMK 顶盖飞起，每格自带扁屏蔽板渲染图" loading="lazy">
+        </a>
+        <figcaption><b>05</b>顶盖飞起 · 每格自带扁屏蔽板（统一基准）</figcaption>
+      </figure>
+
+      <figure class="render">
+        <a href="htmlsrc/06-steam-vents.png" target="_blank" rel="noopener">
+          <img src="htmlsrc/06-steam-vents.png" alt="蒸汽爆炸到氢气爆炸之间蒸汽通道持续泄压喷汽渲染图" loading="lazy">
+        </a>
+        <figcaption><b>06</b>蒸汽爆炸 → 氢气爆炸 · 蒸汽通道持续泄压喷汽</figcaption>
+      </figure>
+
+      <figure class="render wide">
+        <a href="htmlsrc/07-lid-landed-pipes.png" target="_blank" rel="noopener">
+          <img src="htmlsrc/07-lid-landed-pipes.png" alt="顶盖掀飞后侧躺落地以及每格通道底下四根残管渲染图" loading="lazy">
+        </a>
+        <figcaption><b>07</b>顶盖侧躺落地 · 每格通道底下拖出 4 根残管</figcaption>
+      </figure>
+
+      <figure class="render">
+        <a href="htmlsrc/08-blue-beam.png" target="_blank" rel="noopener">
+          <img src="htmlsrc/08-blue-beam.png" alt="RBMK 熔毁后堆芯上方蓝色辐射光柱渲染图" loading="lazy">
+        </a>
+        <figcaption><b>08</b>熔毁后 · 堆芯上方蓝色辐射光柱</figcaption>
+      </figure>
+
+      <div class="render-col">
+        <figure class="render">
+          <a href="htmlsrc/09-blue-beam-build.png" target="_blank" rel="noopener">
+            <img src="htmlsrc/09-blue-beam-build.png" alt="蓝色辐射光柱从 0 到 1 秒生成过程渲染图" loading="lazy">
+          </a>
+          <figcaption><b>09</b>蓝色辐射光柱 · 生成过程（0～1 秒）</figcaption>
+        </figure>
+        <div class="beam-spec">
+          <div><span>高度 / 底部留空</span><b>110 格 / 5 格</b></div>
+          <div><span>直径</span><b>约 9.6 格</b></div>
+          <div><span>持续时间</span><b>6000 ticks / 5 分钟</b></div>
+          <div><span>淡出</span><b>最后 60 秒</b></div>
+          <div><span>生成动画</span><b>约 1 秒扩径渐显</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 指令与配置 ===== -->
+<section class="section" id="rules">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>指令与配置</h2>
+      <span>GAMERULES / config/hbmadd.cfg</span>
+    </div>
+
+    <div class="two-col">
+      <div class="terminal">
+        <div class="terminal-head">
+          <span>GAMERULES</span>
+          <span>单位：秒</span>
+        </div>
+        <div class="cmd-line">
+          <code>/gamerule startToMeltdown 20</code>
+          <button class="copy" type="button" data-copy="/gamerule startToMeltdown 20">复制</button>
+        </div>
+        <div class="cmd-line">
+          <code>/gamerule meltdownToEnd 10</code>
+          <button class="copy" type="button" data-copy="/gamerule meltdownToEnd 10">复制</button>
+        </div>
+        <p>startToMeltdown：演出开始后多久发生蒸汽爆炸。meltdownToEnd：蒸汽爆炸到氢气爆炸的间隔。</p>
+      </div>
+
+      <div>
+        <ul class="config-list">
+          <li>顶盖偏移 X / Y / Z <span>coverOffset*</span></li>
+          <li>顶盖启用 / 半透明 <span>enableCovers / lidTranslucent</span></li>
+          <li>跳动时长 / 间隔 / 次数 <span>hopTicks / hopRest / hopCount</span></li>
+          <li>总演出时长 <span>showTicks</span></li>
+          <li>氢气爆炸威力 <span>h2ExplosionPower</span></li>
+          <li>辐射泄漏速度 <span>leakRadPerTick</span></li>
+          <li>蒸汽正反馈与速率 <span>enablePositiveFeedback / feedbackRate</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 测试反应堆 ===== -->
+<section class="section" id="builder">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>测试反应堆</h2>
+      <span>RBMKbuild / 2 EXAMPLES</span>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>示例</th>
+            <th>直径</th>
+            <th>总柱体</th>
+            <th>反射层</th>
+            <th>控制棒</th>
+            <th>蒸汽通道</th>
+            <th>HEAus</th>
+            <th>Pu238Be</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>01</th>
+            <td class="num">9 格</td>
+            <td class="num">69</td>
+            <td class="num">24</td>
+            <td class="num">24</td>
+            <td class="num">12</td>
+            <td class="num">8</td>
+            <td class="num">1</td>
+          </tr>
+          <tr>
+            <th>02</th>
+            <td class="num">17 格</td>
+            <td class="num">225</td>
+            <td class="num">48</td>
+            <td class="num">24</td>
+            <td class="num">144</td>
+            <td class="num">8</td>
+            <td class="num">1</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="margin: 16px 0 0; color: var(--ink-2); font-size: 13px;">RBMKbuild 右键打开尺寸菜单，自动铺好反射层、控制棒、蒸汽通道、燃料并填满；RBMK 顶盖探针用于检查顶盖偏移、贴图与碰撞盒。</p>
+  </div>
+</section>
+
+<!-- ===== 安装 ===== -->
+<section class="section" id="install">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>安装</h2>
+      <span>MINECRAFT 1.12.2 / FORGE</span>
+    </div>
+    <div class="install-grid">
+      <ol class="install-list">
+        <li><div><b>Minecraft 1.12.2 + Forge</b><span>使用对应 1.12.2 的 Forge 启动游戏。</span></div></li>
+        <li><div><b>NTM:CE 2.5.0.5+</b><span>把 NTM:CE jar 放入 mods/；HBMBR 不包含 NTM 本体。</span></div></li>
+        <li><div><b>HBMBR 1.7.8</b><span>把 HbmAddImprovedRBMK-1.7.8.jar 放入 mods/。</span></div></li>
+        <li><div><b>多人模式</b><span>服务端和客户端都需要安装。</span></div></li>
+      </ol>
+      <div class="notice">
+        <b>WARNING</b>
+        <p>氢气爆炸会实际摧毁反应堆结构，并产生强震动与辐射泄漏。建议先在超平坦或空旷测试世界体验，正式存档先备份。</p>
+        <p>兼容：Minecraft 1.12.2 · Forge · NTM:CE 2.5.0.5+</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap footer-inner">
+    <span>HBMBR 1.7.8 / HBM's Better RBMK</span>
+    <a href="https://github.com/skyposer/HBMBR" target="_blank" rel="noopener">github.com/skyposer/HBMBR</a>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll('.copy').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var text = btn.getAttribute('data-copy') || '';
+      var done = function () {
+        var old = btn.textContent;
+        btn.textContent = '已复制';
+        setTimeout(function () { btn.textContent = old; }, 1200);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function () {
+          fallback(text); done();
+        });
+      } else {
+        fallback(text); done();
+      }
+    });
+  });
+
+  function fallback(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+</script>
+</body>
+</html>
