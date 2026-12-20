@@ -1,0 +1,6 @@
+build/
+.gradle/
+run/
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+libs/ntm-ce-2.5.0.5.jar

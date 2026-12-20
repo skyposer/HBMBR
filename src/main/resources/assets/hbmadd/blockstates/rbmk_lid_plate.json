@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "show=false": {
+      "model": "hbmadd:rbmk_lid_plate"
+    },
+    "show=true": {
+      "model": "hbmadd:rbmk_lid_plate_empty"
+    }
+  }
+}

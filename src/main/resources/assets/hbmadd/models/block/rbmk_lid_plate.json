@@ -1,0 +1,22 @@
+{
+  "parent": "block/block",
+  "textures": {
+    "top": "hbmadd:blocks/rbmk_lid_plate",
+    "side": "hbmadd:blocks/rbmk_lid_side",
+    "bottom": "hbmadd:blocks/rbmk_lid_bottom"
+  },
+  "elements": [
+    {
+      "from": [-0.05, -0.05, -0.05],
+      "to": [16.05, 16.05, 16.05],
+      "faces": {
+        "down": { "texture": "#bottom" },
+        "up": { "texture": "#top" },
+        "north": { "texture": "#side" },
+        "south": { "texture": "#side" },
+        "west": { "texture": "#side" },
+        "east": { "texture": "#side" }
+      }
+    }
+  ]
+}
